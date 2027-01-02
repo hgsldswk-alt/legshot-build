@@ -1,0 +1,136 @@
+name: LegShot
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: zh-Hans
+  knownRegions: [zh-Hans, en, ja]
+settings:
+  base:
+    APP_ID: com.hgsldswk.legshot
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  LegShot:
+    type: application
+    platform: iOS
+    sources: [LegShot, Shared]
+    dependencies:
+      - target: LegShotShare
+        embed: true
+    entitlements:
+      path: LegShot/LegShot.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.legshot]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: LegShot AppStore
+    info:
+      path: LegShot/Info.plist
+      properties:
+        CFBundleDisplayName: LegShot
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        PosePublishingEnabled: false
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Pose Book
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.hgsldswk.legshot.posepack]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.hgsldswk.legshot.posepack
+            UTTypeConformsTo: [public.data]
+            UTTypeDescription: Pose Book
+            UTTypeTagSpecification:
+              public.filename-extension: [posepack]
+        NSCameraUsageDescription: 取景时看人在画面里的位置、手机该放多低，画面只在手机上处理。
+        NSPhotoLibraryAddUsageDescription: 把拍好的照片和对比图存进相册。
+  LegShotShare:
+    type: app-extension
+    platform: iOS
+    sources: [LegShotShare, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).share
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: LegShotShare AppStore
+    entitlements:
+      path: LegShotShare/Share.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.legshot]
+    info:
+      path: LegShotShare/Info.plist
+      properties:
+        CFBundleDisplayName: 长腿帮拍
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule: >-
+              SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $attachment,
+              ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.image" OR
+              ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.url" OR
+              ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text" OR
+              ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "com.hgsldswk.legshot.posepack"
+              ).@count > 0).@count > 0
+  LegShotTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [LegShotTests]
+    dependencies:
+      - target: LegShot
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+  LegShotUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [LegShotUITests]
+    dependencies:
+      - target: LegShot
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: LegShot
+schemes:
+  LegShot:
+    build:
+      targets:
+        LegShot: all
+        LegShotTests: [test]
+    test:
+      config: Debug
+      targets: [LegShotTests]
+  LegShotUI:
+    build:
+      targets:
+        LegShot: all
+        LegShotUITests: [test]
+    test:
+      config: Debug
+      targets: [LegShotUITests]
